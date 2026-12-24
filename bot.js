@@ -1,10 +1,11 @@
 const { Client, GatewayIntentBits, EmbedBuilder } = require('discord.js');
+const { status } = require('minecraft-server-util');
 
 const client = new Client({
   intents: [GatewayIntentBits.Guilds]
 });
 
-const IP = 'LightningSMPserver.aternos.me';
+const IP = 'dragonet.aternos.host';
 const PORT = 55857;
 const CHANNEL_ID = process.env.CHANNEL_ID;
 
@@ -22,18 +23,12 @@ async function atualizarStatus() {
   let jogadores = 0;
 
   try {
-    const resposta = await fetch(
-      `https://api.mcstatus.io/v2/status/java/${IP}:${PORT}`
-    );
-
-    if (!resposta.ok) throw new Error('Falha na consulta');
-
-    const dados = await resposta.json();
-console.log('Resposta MCStatus:', JSON.stringify(dados));
-online = dados.online === true;
-jogadores = dados.players?.online ?? 0;
+    const resposta = await status(IP, PORT, { timeout: 10000 });
+    online = true;
+    jogadores = resposta.players.online;
+    console.log('Servidor detectado!', jogadores, 'jogadores');
   } catch (erro) {
-    console.log('Erro ao consultar servidor:', erro.message);
+    console.log('Falha na consulta Java:', erro.message);
   }
 
   const embed = new EmbedBuilder()
@@ -42,8 +37,8 @@ jogadores = dados.players?.online ?? 0;
     .setDescription(online ? '🟢 **Servidor ONLINE!**' : '🔴 **Servidor OFFLINE**')
     .addFields(
       { name: '👥 Jogadores', value: `${jogadores}`, inline: true },
-      { name: '☕ Java', value: `${IP}:${PORT}`, inline: true },
-      { name: '📱 Bedrock', value: `${IP}\nPorta: ${PORT}`, inline: true }
+      { name: '☕ Java', value: 'LightningSMPserver.aternos.me:55857', inline: true },
+      { name: '📱 Bedrock', value: 'LightningSMPserver.aternos.me\nPorta: 55857', inline: true }
     )
     .setFooter({ text: 'Lightning SMP • Status automático' })
     .setTimestamp();
