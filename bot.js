@@ -23,10 +23,7 @@ async function verificarServidor() {
       jogadores: online ? resposta.players.online : 0
     };
   } catch {
-    return {
-      online: false,
-      jogadores: 0
-    };
+    return { online: false, jogadores: 0 };
   }
 }
 
@@ -61,7 +58,7 @@ client.on('interactionCreate', async interaction => {
       'IP: lightningSMPserver.aternos.me\n' +
       'PORTA: 55857'
     );
- } else {
+  } else {
     await interaction.editReply(
       '🔴 **A Lightning SMP está offline!**\n\n' +
       '**Se você tem permissão do dono:**\n' +
@@ -71,7 +68,9 @@ client.on('interactionCreate', async interaction => {
       'Passe o nome da sua conta Aternos no canal <#1584665968599371888>.\n' +
       'Em algum momento, adicionaremos você à lista de permissões.'
     );
-}
+  }
+});
+
 async function atualizarStatus() {
   const canal = await client.channels.fetch(CHANNEL_ID).catch(() => null);
   if (!canal) return;
