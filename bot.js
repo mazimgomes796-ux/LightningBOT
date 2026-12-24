@@ -1,3 +1,4 @@
+
 const { Client, GatewayIntentBits, EmbedBuilder } = require('discord.js');
 const { status } = require('minecraft-server-util');
 
@@ -5,45 +6,89 @@ const client = new Client({
   intents: [GatewayIntentBits.Guilds]
 });
 
-const IP = 'dragonet.aternos.host';
+const IP = 'lightningSMPserver.aternos.me';
 const PORT = 55857;
 const CHANNEL_ID = process.env.CHANNEL_ID;
 
-client.once('ready', () => {
+async function verificarServidor() {
+  try {
+    const resposta = await status(IP, PORT, { timeout: 10000 });
+    return {
+      online: true,
+      jogadores: resposta.players.online
+    };
+  } catch {
+    return {
+      online: false,
+      jogadores: 0
+    };
+  }
+}
+
+client.once('ready', async () => {
   console.log(`Lightning Bot conectado como ${client.user.tag}`);
+
+  const comandos = await client.application.commands.fetch();
+  const comando = comandos.find(c => c.name === 'ligar');
+
+  if (!comando) {
+    await client.application.commands.create({
+      name: 'ligar',
+      description: 'Verifica o servidor Lightning SMP'
+    });
+  }
+
   atualizarStatus();
   setInterval(atualizarStatus, 60000);
+});
+
+client.on('interactionCreate', async interaction => {
+  if (!interaction.isChatInputCommand()) return;
+  if (interaction.commandName !== 'ligar') return;
+
+  await interaction.deferReply();
+
+  const servidor = await verificarServidor();
+
+  if (servidor.online) {
+    await interaction.editReply(
+      'Este servidor já está online. Para entrar use:\n' +
+      'IP: lightningSMPserver.aternos.me\n' +
+      'PORTA: 55857'
+    );
+  } else {
+    await interaction.editReply(
+      '🔴 **A Lightning SMP está offline!**\n' +
+      'Para ligar o servidor, acesse:\n' +
+      'https://aternos.org/servers/'
+    );
+  }
 });
 
 async function atualizarStatus() {
   const canal = await client.channels.fetch(CHANNEL_ID).catch(() => null);
   if (!canal) return;
 
-  let online = false;
-  let jogadores = 0;
-
-  try {
-    const resposta = await status(IP, PORT, { timeout: 10000 });
-    online = true;
-    jogadores = resposta.players.online;
-    console.log('Servidor detectado!', jogadores, 'jogadores');
-  } catch (erro) {
-    console.log('Falha na consulta Java:', erro.message);
-  }
+  const servidor = await verificarServidor();
 
   const embed = new EmbedBuilder()
-    .setColor(online ? 0x00ff88 : 0xff3333)
+    .setColor(servidor.online ? 0x00ff88 : 0xff3333)
     .setTitle('⚡ LIGHTNING SMP')
-    .setDescription(online ? '🟢 **Servidor ONLINE!**' : '🔴 **Servidor OFFLINE**')
+    .setDescription(
+      servidor.online
+        ? '🟢 **Servidor ONLINE!**'
+        : '🔴 **Servidor OFFLINE**'
+    )
     .addFields(
-      { name: '👥 Jogadores', value: `${jogadores}`, inline: true },
-      { name: '☕ Java', value: 'LightningSMPserver.aternos.me:55857', inline: true },
-      { name: '📱 Bedrock', value: 'LightningSMPserver.aternos.me\nPorta: 55857', inline: true }
+      { name: '👥 Jogadores', value: `${servidor.jogadores}`, inline: true },
+      { name: '☕ Java', value: `${IP}:${PORT}`, inline: true },
+      { name: '📱 Bedrock', value: `${IP}\nPorta: ${PORT}`, inline: true }
     )
     .setFooter({ text: 'Lightning SMP • Status automático' })
     .setTimestamp();
 
   const mensagens = await canal.messages.fetch({ limit: 10 }).catch(() => null);
+
   const mensagem = mensagens?.find(m =>
     m.author.id === client.user.id &&
     m.embeds[0]?.title === '⚡ LIGHTNING SMP'
