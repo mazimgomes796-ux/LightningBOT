@@ -46,7 +46,7 @@ client.on('interactionCreate', async interaction => {
   if (!interaction.isChatInputCommand()) return;
   if (interaction.commandName !== 'ligar') return;
 
-  await interaction.deferReply();
+  await interaction.deferReply({ ephemeral: true });
 
   const servidor = await verificarServidor();
 
