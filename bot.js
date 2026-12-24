@@ -6,7 +6,7 @@ const client = new Client({
 });
 
 const IP = 'LightningSMPserver.aternos.me';
-const PORT = 25565;
+const PORT = 55857;
 const CHANNEL_ID = process.env.CHANNEL_ID;
 
 client.once('ready', () => {
