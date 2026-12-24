@@ -4,8 +4,7 @@ const { status } = require('minecraft-server-util');
 const client = new Client({
   intents: [GatewayIntentBits.Guilds]
 });
-
-const IP = 'LightningSMPserver.aternos.me';
+const IP = 'dragonet.aternos.host';
 const PORT = 55857;
 const CHANNEL_ID = process.env.CHANNEL_ID;
 
