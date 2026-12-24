@@ -29,8 +29,9 @@ async function atualizarStatus() {
     if (!resposta.ok) throw new Error('Falha na consulta');
 
     const dados = await resposta.json();
-    online = dados.online === true;
-    jogadores = dados.players?.online ?? 0;
+console.log('Resposta MCStatus:', JSON.stringify(dados));
+online = dados.online === true;
+jogadores = dados.players?.online ?? 0;
   } catch (erro) {
     console.log('Erro ao consultar servidor:', erro.message);
   }
