@@ -13,10 +13,14 @@ const CHANNEL_ID = process.env.CHANNEL_ID;
 async function verificarServidor() {
   try {
     const resposta = await status(IP, PORT, { timeout: 10000 });
-    console.log('RESPOSTA DO SERVIDOR:', resposta);
+
+    const online =
+      resposta.version.protocol !== -1 &&
+      !resposta.version.name.includes('Offline');
+
     return {
-      online: true,
-      jogadores: resposta.players.online
+      online,
+      jogadores: online ? resposta.players.online : 0
     };
   } catch {
     return {
